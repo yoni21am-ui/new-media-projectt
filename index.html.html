@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניו מדיה — פרויקט יוני ורחל</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; direction: rtl; background: #f5f5f3; color: #1a1a1a; }
+
+  header { background: #fff; border-bottom: 0.5px solid rgba(0,0,0,0.12); padding: 0 2rem; position: sticky; top: 0; z-index: 100; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0 0.5rem; }
+  .logo { font-size: 22px; font-weight: 500; color: #1a1a1a; letter-spacing: -0.5px; cursor: pointer; }
+  .logo span { color: #1D9E75; }
+  nav { display: flex; gap: 0; border-top: 0.5px solid rgba(0,0,0,0.1); margin-top: 0.5rem; flex-wrap: wrap; }
+  nav a { text-decoration: none; font-size: 14px; color: #666; padding: 0.6rem 1rem; border-bottom: 2px solid transparent; cursor: pointer; transition: color 0.2s; display: block; }
+  nav a.active, nav a:hover { color: #1D9E75; border-bottom: 2px solid #1D9E75; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-wrap { max-width: 720px; margin: 2.5rem auto; padding: 0 1.5rem 4rem; }
+  .page-wrap-wide { max-width: 900px; margin: 2.5rem auto; padding: 0 1.5rem 4rem; }
+  .breadcrumb { font-size: 13px; color: #666; margin-bottom: 1.5rem; }
+  .breadcrumb span { color: #1D9E75; }
+  .section-title { font-size: 18px; font-weight: 500; margin-bottom: 1.5rem; padding-bottom: 0.5rem; border-bottom: 2px solid #1D9E75; display: inline-block; }
+  .meta { display: flex; align-items: center; gap: 1rem; font-size: 13px; color: #666; border-top: 0.5px solid rgba(0,0,0,0.1); border-bottom: 0.5px solid rgba(0,0,0,0.1); padding: 0.75rem 0; margin-bottom: 2rem; flex-wrap: wrap; }
+  .meta-sep { color: #ccc; }
+  .avatar-sm { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+  .av-t { background: #E1F5EE; color: #0F6E56; }
+  .av-r { background: #E6F1FB; color: #185FA5; }
+  .av-n { background: #FAEEDA; color: #854F0B; }
+  .av-i { background: #E1F5EE; color: #0F6E56; }
+  .tags-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2rem; }
+  .tag { font-size: 12px; padding: 4px 12px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.15); color: #666; }
+  .share-row { display: flex; align-items: center; gap: 8px; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 0.5px solid rgba(0,0,0,0.1); font-size: 13px; color: #666; flex-wrap: wrap; }
+  .share-btn { background: #f5f5f3; border: 0.5px solid rgba(0,0,0,0.15); border-radius: 8px; padding: 6px 14px; font-size: 13px; cursor: pointer; color: #1a1a1a; font-family: inherit; }
+  .share-btn:hover { background: #e8e8e6; }
+  .author-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .author-card { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 1rem 1.25rem; display: flex; align-items: center; gap: 12px; }
+  .avatar-lg { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 500; flex-shrink: 0; }
+  .author-name { font-size: 15px; font-weight: 500; }
+  .author-role { font-size: 13px; color: #666; margin-top: 2px; }
+
+  /* PAGE 1 */
+  .hero { background: #fff; padding: 3.5rem 2rem; text-align: center; border-bottom: 0.5px solid rgba(0,0,0,0.1); }
+  .hero-tag { display: inline-block; font-size: 12px; background: #E1F5EE; color: #0F6E56; padding: 4px 12px; border-radius: 8px; margin-bottom: 1rem; font-weight: 500; }
+  .hero h1 { font-size: 36px; font-weight: 500; line-height: 1.3; margin-bottom: 1rem; letter-spacing: -0.5px; }
+  .hero h1 span { color: #1D9E75; }
+  .hero p { font-size: 16px; color: #666; max-width: 560px; margin: 0 auto 2rem; line-height: 1.7; }
+  .hero-btn { background: #1D9E75; color: #fff; border: none; padding: 10px 28px; border-radius: 8px; font-size: 15px; cursor: pointer; font-family: inherit; transition: background 0.2s; }
+  .hero-btn:hover { background: #0F6E56; }
+  .about-box { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 2rem; line-height: 1.8; font-size: 15px; color: #666; margin-bottom: 2.5rem; }
+  .about-box strong { color: #1a1a1a; font-weight: 500; }
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+  .team-card { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 1.5rem 1.25rem; text-align: center; transition: border-color 0.2s; }
+  .team-card:hover { border-color: #1D9E75; }
+  .t-avatar { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 500; margin: 0 auto 1rem; }
+  .team-name { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+  .team-role { font-size: 13px; color: #666; }
+  .pages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 3rem; }
+  .page-nav-card { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 1.25rem 1rem; cursor: pointer; transition: border-color 0.2s, background 0.2s; text-align: center; }
+  .page-nav-card:hover { border-color: #1D9E75; background: #E1F5EE; }
+  .page-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+  .page-label { font-size: 14px; font-weight: 500; }
+  .page-sub { font-size: 12px; color: #666; margin-top: 4px; }
+  footer { background: #fff; border-top: 0.5px solid rgba(0,0,0,0.1); text-align: center; padding: 1.5rem; font-size: 13px; color: #666; }
+
+  /* PAGE 2 */
+  .article-tag { display: inline-block; font-size: 12px; background: #FCEBEB; color: #A32D2D; padding: 4px 12px; border-radius: 8px; margin-bottom: 1rem; font-weight: 500; }
+  .alert-box { background: #FCEBEB; border-right: 3px solid #E24B4A; border-radius: 0 8px 8px 0; padding: 1rem 1.25rem; margin-bottom: 2rem; font-size: 14px; color: #A32D2D; line-height: 1.6; }
+  .alert-box strong { font-weight: 500; display: block; margin-bottom: 4px; }
+  .article-body p { font-size: 16px; line-height: 1.85; color: #1a1a1a; margin-bottom: 1.4rem; }
+  .quote-block { margin: 2rem 0; padding: 1.25rem 1.5rem; border-right: 3px solid #1D9E75; background: #f5f5f3; border-radius: 0 12px 12px 0; }
+  .quote-block p { font-size: 16px; font-style: italic; color: #1a1a1a; line-height: 1.75; margin: 0 0 0.5rem; }
+  .quote-attr { font-size: 13px; color: #666; }
+  .divider { border: none; border-top: 0.5px solid rgba(0,0,0,0.1); margin: 2rem 0; }
+  .page-h1 { font-size: 30px; font-weight: 500; line-height: 1.4; margin-bottom: 0.75rem; letter-spacing: -0.3px; }
+  .page-sub-text { font-size: 16px; color: #666; line-height: 1.6; margin-bottom: 1.5rem; }
+
+  /* PAGE 3 */
+  .video-tag { display: inline-block; font-size: 12px; background: #E6F1FB; color: #185FA5; padding: 4px 12px; border-radius: 8px; margin-bottom: 1rem; font-weight: 500; }
+  .thumb-wrap { position: relative; width: 100%; border-radius: 12px; overflow: hidden; background: #0a0a0a; margin-bottom: 2rem; border: 0.5px solid rgba(0,0,0,0.12); cursor: pointer; display: block; text-decoration: none; }
+  .thumb-wrap img { width: 100%; display: block; opacity: 0.85; transition: opacity 0.2s; }
+  .thumb-wrap:hover img { opacity: 0.7; }
+  .play-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
+  .play-btn { width: 72px; height: 72px; background: #FF0000; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+  .thumb-wrap:hover .play-btn { transform: scale(1.08); }
+  .play-triangle { width: 0; height: 0; border-top: 14px solid transparent; border-bottom: 14px solid transparent; border-left: 22px solid #fff; margin-right: -4px; }
+  .watch-label { background: rgba(0,0,0,0.6); color: #fff; font-size: 14px; padding: 6px 18px; border-radius: 8px; }
+  .description-box { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 1.5rem 1.75rem; margin-bottom: 2rem; }
+  .description-box h2 { font-size: 16px; font-weight: 500; margin-bottom: 1rem; }
+  .description-box p { font-size: 15px; line-height: 1.8; color: #666; margin-bottom: 0.75rem; }
+  .description-box p:last-child { margin-bottom: 0; }
+  .key-points { background: #f5f5f3; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
+  .key-points h2 { font-size: 15px; font-weight: 500; margin-bottom: 1rem; }
+  .point { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 0.75rem; font-size: 14px; color: #666; line-height: 1.6; }
+  .point:last-child { margin-bottom: 0; }
+  .point-dot { width: 8px; height: 8px; border-radius: 50%; background: #1D9E75; margin-top: 6px; flex-shrink: 0; }
+  .authors-section { border-top: 0.5px solid rgba(0,0,0,0.1); padding-top: 1.5rem; margin-top: 1.5rem; }
+  .authors-section h2 { font-size: 14px; color: #666; margin-bottom: 1rem; font-weight: 400; }
+
+  /* PAGE 4 */
+  .opinion-tag { display: inline-block; font-size: 12px; background: #FAEEDA; color: #854F0B; padding: 4px 12px; border-radius: 8px; margin-bottom: 1rem; font-weight: 500; }
+  .opening-q { font-size: 20px; font-weight: 500; line-height: 1.6; color: #1a1a1a; border-right: 4px solid #BA7517; padding-right: 1.25rem; margin-bottom: 2rem; font-style: italic; }
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+  .stat-card { background: #f5f5f3; border-radius: 8px; padding: 1rem 1.25rem; text-align: center; }
+  .stat-num { font-size: 28px; font-weight: 500; color: #BA7517; }
+  .stat-label { font-size: 13px; color: #666; margin-top: 4px; line-height: 1.4; }
+  .highlight-box { background: #FAEEDA; border-radius: 12px; padding: 1.25rem 1.5rem; margin: 1.75rem 0; }
+  .highlight-box p { font-size: 15px; color: #633806; line-height: 1.75; margin: 0; }
+  .pull-quote { margin: 2rem 0; padding: 1.25rem 1.5rem; border-right: 3px solid #EF9F27; background: #f5f5f3; border-radius: 0 12px 12px 0; }
+  .pull-quote p { font-size: 17px; font-style: italic; line-height: 1.7; color: #1a1a1a; margin: 0; }
+  .summary-box { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 1.5rem 1.75rem; margin-top: 2rem; }
+  .summary-box h2 { font-size: 15px; font-weight: 500; margin-bottom: 0.75rem; color: #666; }
+  .summary-box p { font-size: 15px; line-height: 1.8; color: #1a1a1a; margin: 0; }
+
+  /* PAGE 5 */
+  .pod-tag { display: inline-block; font-size: 12px; background: #EEEDFE; color: #534AB7; padding: 4px 12px; border-radius: 8px; margin-bottom: 1rem; font-weight: 500; }
+  .player-box { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 2rem; margin-bottom: 2rem; }
+  .player-coming { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2rem 0; }
+  .mic-icon { width: 72px; height: 72px; border-radius: 50%; background: #EEEDFE; display: flex; align-items: center; justify-content: center; }
+  .coming-title { font-size: 17px; font-weight: 500; }
+  .coming-sub { font-size: 14px; color: #666; text-align: center; line-height: 1.6; max-width: 340px; }
+  .coming-badge { background: #EEEDFE; color: #534AB7; font-size: 12px; padding: 5px 16px; border-radius: 8px; font-weight: 500; }
+  .platforms h2 { font-size: 15px; font-weight: 500; margin-bottom: 1rem; color: #666; }
+  .platform-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 2rem; }
+  .platform-card { background: #fff; border: 0.5px solid rgba(0,0,0,0.12); border-radius: 12px; padding: 1rem; text-align: center; }
+  .platform-name { font-size: 14px; font-weight: 500; margin-top: 8px; }
+  .platform-status { font-size: 12px; color: #666; margin-top: 4px; }
+  .about-pod { background: #f5f5f3; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+  .about-pod h2 { font-size: 15px; font-weight: 500; margin-bottom: 0.75rem; }
+  .about-pod p { font-size: 15px; line-height: 1.8; color: #666; }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 26px; }
+    .page-h1 { font-size: 22px; }
+    .author-cards { grid-template-columns: 1fr; }
+    .stat-row { grid-template-columns: 1fr; }
+    .platform-list { grid-template-columns: 1fr 1fr; }
+    nav a { padding: 0.5rem 0.6rem; font-size: 13px; }
+    header { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo" onclick="showPage('home')">ניו<span>מדיה</span> — פרויקט</div>
+    <div style="font-size:13px;color:#666;">מגמת תקשורת ודמוקרטיה</div>
+  </div>
+  <nav>
+    <a id="nav-home" class="active" onclick="showPage('home')">היכרות</a>
+    <a id="nav-article" onclick="showPage('article')">כתבה חדשותית</a>
+    <a id="nav-video" onclick="showPage('video')">סרטון דעה</a>
+    <a id="nav-opinion" onclick="showPage('opinion')">מאמר דעה</a>
+    <a id="nav-podcast" onclick="showPage('podcast')">פודקאסט</a>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════════════════════════ PAGE 1: HOME -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-tag">פרויקט סיום — ניו מדיה</div>
+    <h1>הפרויקט של <span>יוני ורחל</span></h1>
+    <p>אתר חדשותי שנבנה במסגרת מגמת תקשורת ודמוקרטיה. כאן תמצאו כתבות, סרטוני דעה, מאמרים ופרקי פודקאסט מקוריים.</p>
+    <button class="hero-btn" onclick="showPage('article')">גלו את התוכן שלנו</button>
+  </section>
+
+  <div class="page-wrap-wide">
+    <div class="section-title">על הפרויקט</div>
+    <div class="about-box">
+      <strong>מה הפרויקט הזה?</strong><br>
+      הפרויקט נבנה במסגרת לימודי מגמת ניו מדיה בתיכון. המטרה שלנו היא לייצר תוכן עיתונאי אמיתי — כתבות, דעות, ושידורי פודקאסט — תוך שימוש בכלים ובפלטפורמות של העידן הדיגיטלי.
+      <br><br>
+      <strong>מה תמצאו כאן?</strong><br>
+      כתבה חדשותית מקורית, סרטון דעה, מאמר דעה מנומק, ופרק פודקאסט — כולם מיוצרים על ידינו מאפס.
+    </div>
+
+    <div class="section-title">הצוות</div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="t-avatar av-t">י</div>
+        <div class="team-name">יוני</div>
+        <div class="team-role">עיתונאי ועורך</div>
+      </div>
+      <div class="team-card">
+        <div class="t-avatar av-r">ר</div>
+        <div class="team-name">רחל</div>
+        <div class="team-role">עיתונאית ומגישה</div>
+      </div>
+    </div>
+
+    <div class="section-title">העמודים באתר</div>
+    <div class="pages-grid">
+      <div class="page-nav-card" onclick="showPage('article')">
+        <span class="page-icon">📰</span>
+        <div class="page-label">כתבה חדשותית</div>
+        <div class="page-sub">עיתונות שטח</div>
+      </div>
+      <div class="page-nav-card" onclick="showPage('video')">
+        <span class="page-icon">🎬</span>
+        <div class="page-label">סרטון דעה</div>
+        <div class="page-sub">וידאו מקורי</div>
+      </div>
+      <div class="page-nav-card" onclick="showPage('opinion')">
+        <span class="page-icon">✍️</span>
+        <div class="page-label">מאמר דעה</div>
+        <div class="page-sub">עמדה ועיון</div>
+      </div>
+      <div class="page-nav-card" onclick="showPage('podcast')">
+        <span class="page-icon">🎙️</span>
+        <div class="page-label">פודקאסט</div>
+        <div class="page-sub">שיחה מוקלטת</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2025 יוני ורחל — פרויקט מגמת ניו מדיה</footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════ PAGE 2: ARTICLE -->
+<div id="page-article" class="page">
+  <div class="page-wrap">
+    <div class="breadcrumb">ראשי <span>›</span> כתבה חדשותית</div>
+    <div class="article-tag">ביטחון ועורף</div>
+    <h1 class="page-h1">נס פורים בשעריה: שברי יירוט נפלו — ללא נפגעים</h1>
+    <div class="page-sub-text">תושבים רבים בשכונת שעריה בפתח תקווה חוו רגעי בהלה ביום שלישי בצהריים, כאשר רסיסי יירוט נפלו בין בתי מגורים. כוחות חילוץ, מגן דוד אדום וחבלנים הוזעקו למקום.</div>
+
+    <div class="meta">
+      <div style="display:flex;gap:8px;">
+        <div class="avatar-sm av-t">י</div>
+        <div class="avatar-sm av-r">ר</div>
+      </div>
+      <span>יוני ורחל</span>
+      <span class="meta-sep">|</span>
+      <span>פורים תשפ״ה</span>
+      <span class="meta-sep">|</span>
+      <span>זמן קריאה: כ-3 דקות</span>
+    </div>
+
+    <div class="alert-box">
+      <strong>עיקרי האירוע</strong>
+      השעה 13:30 — רסיסי יירוט נפלו בשעריה, פתח תקווה. בור נוצר בקרקע, רסיס חדר למטבח דירה. חלונות ותריסים נשברו מההדף. כ-12 מתנדבים הוקפצו לזירה. לא דווח על נפגעים.
+    </div>
+
+    <div class="article-body">
+      <p>תושבים רבים בשכונת שעריה בפתח תקווה חוו רגעי בהלה ביום שלישי בצהריים במהלך סעודת פורים, כאשר רסיסי יירוט נפלו בין בתי מגורים באזור. למקום הוזעקו כוחות חילוץ והצלה, משטרה, צוותי מגן דוד אדום וחבלנים, שהחלו בסריקות בין הבניינים.</p>
+      <p>רסיס אחד יצר בור באדמה סמוך לבנייני המגורים, ורסיס נוסף חדר אל תוך המטבח של אחת הדירות וגרם לנזק כבד. במספר דירות סמוכות נשברו חלונות ותריסים כתוצאה מההדף. למרות האירוע החריג, לא דווח על נפגעים.</p>
+      <p>שכונת שעריה, אשר בדרך כלל בפורים שוקקת חיים ומוזיקה של שמחה, השתנתה ברגע אחד — השירים והריקודים הוחלפו באזעקות ופיצוצים שהרעידו הכל.</p>
+
+      <div class="quote-block">
+        <p>״הגענו למתחם בניינים עם מספר זירות של רסיסים שגרמו לנזק רב. מיד התחלנו בסריקות לוודא שאין נפגעים בגוף ובנפש.״</p>
+        <div class="quote-attr">דב רייך, מפקד יחידת החילוץ</div>
+      </div>
+
+      <p>מתנדבי יחידת החילוץ, מצוידים בקסדות ואפודי מגן, עברו בין הקומות בבניינים הסמוכים לנפילה — דפקו דלת דלת כדי לוודא שאין אנשים מבוגרים או ילדים לבדם הזקוקים לעזרה. בחלק מהדירות, הצוותים סייעו לתושבים לפנות שברי זכוכית מהחלונות שהתנפצו.</p>
+
+      <div class="quote-block">
+        <p>״הייתי באמצע סעודת פורים עם המשפחה עד שקיבלנו הקפצה. מהר עליתי על מדים והגעתי לזירה. זאת הרגשה מוזרה מאוד להיות מוקפץ מהשמחה ישר לדרמה ולאי ודאות — אבל אנחנו מגיעים מוכנים וערוכים לכל תרחיש.״</p>
+        <div class="quote-attr">יועד לווין, מתנדב יחידת החילוץ</div>
+      </div>
+
+      <p>בזירה פעלו יחד אנשי עיריית פתח תקווה, משטרת ישראל, צוותי מד״א וחבלנים. גם לאחר שסיימו את עבודתם הראשונית, השקט בשעריה לא חזר מהר. שכנים רבים יצאו לשוחח ולפרוק את המתח, ועבור חלק — ובמיוחד לילדים — המראה של אזור מגורים שנפגע לא היה פשוט לעיכול.</p>
+      <p>״לקח זמן עד שהצלחנו להחזיר את הילדים לשולחן סעודת החג,״ סיפר אחד השכנים.</p>
+
+      <hr class="divider">
+
+      <p>ביחידת החילוץ הדגישו את חשיבות השהייה במרחב המוגן למשך 10 דקות לפחות מהישמע האזעקה. מוסיף רייך: ״האירוע היה מסוכן מאוד, אבל ברוך ה׳ כולם הקשיבו להנחיות פיקוד העורף ונכנסו למרחבים המוגנים בזמן.״</p>
+      <p>מעיריית פתח תקווה נמסר: ״המוכנות של יחידת חילוץ והצלה היא משהו שמציל חיים. השילוב שלהם עם המשטרה, פיקוד העורף וגורמים נוספים מאפשר חזרה לשגרה יחסית במהירות, גם כאשר יש מספר זירות במקביל.״</p>
+    </div>
+
+    <div class="tags-row">
+      <div class="tag">פתח תקווה</div>
+      <div class="tag">פורים</div>
+      <div class="tag">יירוט</div>
+      <div class="tag">חילוץ והצלה</div>
+      <div class="tag">עורף</div>
+    </div>
+    <div class="share-row">
+      שיתוף:
+      <button class="share-btn" onclick="shareFB()">פייסבוק</button>
+      <button class="share-btn" onclick="shareWA()">וואטסאפ</button>
+      <button class="share-btn" onclick="copyLink()">העתק קישור</button>
+    </div>
+  </div>
+  <footer>© 2025 יוני ורחל — פרויקט מגמת ניו מדיה</footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════ PAGE 3: VIDEO -->
+<div id="page-video" class="page">
+  <div class="page-wrap">
+    <div class="breadcrumb">ראשי <span>›</span> סרטון דעה</div>
+    <div class="video-tag">סרטון דעה</div>
+    <h1 class="page-h1">הסרטון שלנו</h1>
+    <div class="page-sub-text">עמדה, ביקורת ומחשבה — בפורמט וידאו. לחצו לצפייה ביוטיוב.</div>
+
+    <div class="meta">
+      <div style="display:flex;gap:8px;">
+        <div class="avatar-sm av-t">י</div>
+        <div class="avatar-sm av-r">ר</div>
+      </div>
+      <span>יוני ורחל</span>
+      <span class="meta-sep">|</span>
+      <span>מגמת ניו מדיה</span>
+      <span class="meta-sep">|</span>
+      <span>2025</span>
+    </div>
+
+    <a class="thumb-wrap" href="https://www.youtube.com/watch?v=vrY-C1OjLEU" target="_blank">
+      <img src="https://img.youtube.com/vi/vrY-C1OjLEU/maxresdefault.jpg" alt="תמונה ממוזערת של הסרטון" />
+      <div class="play-overlay">
+        <div class="play-btn">
+          <div class="play-triangle"></div>
+        </div>
+        <div class="watch-label">צפו ביוטיוב</div>
+      </div>
+    </a>
+
+    <div class="description-box">
+      <h2>על הסרטון</h2>
+      <p>בסרטון הדעה הזה אנחנו מציגים את העמדה שלנו בנושא שבחרנו לעסוק בו במסגרת הפרויקט. הסרטון מבטא נקודת מבט אישית, מגובה בנתונים ובטיעונים.</p>
+      <p>ניתן להוסיף כאן תיאור מפורט של תוכן הסרטון, הרקע לנושא והמסר המרכזי שרציתם להעביר.</p>
+    </div>
+
+    <div class="key-points">
+      <h2>נקודות מרכזיות בסרטון</h2>
+      <div class="point"><div class="point-dot"></div><span>ניתן להוסיף כאן את הטיעון הראשון של הסרטון</span></div>
+      <div class="point"><div class="point-dot"></div><span>ניתן להוסיף כאן את הטיעון השני</span></div>
+      <div class="point"><div class="point-dot"></div><span>ניתן להוסיף כאן את המסקנה או הקריאה לפעולה</span></div>
+    </div>
+
+    <div class="authors-section">
+      <h2>יוצרי הסרטון</h2>
+      <div class="author-cards">
+        <div class="author-card">
+          <div class="avatar-lg av-t">י</div>
+          <div><div class="author-name">יוני</div><div class="author-role">עריכה והפקה</div></div>
+        </div>
+        <div class="author-card">
+          <div class="avatar-lg av-r">ר</div>
+          <div><div class="author-name">רחל</div><div class="author-role">הגשה ותסריט</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="share-row">
+      שיתוף:
+      <button class="share-btn" onclick="shareFB()">פייסבוק</button>
+      <button class="share-btn" onclick="shareWA()">וואטסאפ</button>
+      <button class="share-btn" onclick="copyLink()">העתק קישור</button>
+    </div>
+  </div>
+  <footer>© 2025 יוני ורחל — פרויקט מגמת ניו מדיה</footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════ PAGE 4: OPINION -->
+<div id="page-opinion" class="page">
+  <div class="page-wrap">
+    <div class="breadcrumb">ראשי <span>›</span> מאמר דעה</div>
+    <div class="opinion-tag">מאמר דעה</div>
+    <h1 class="page-h1">הרשתות החברתיות והדימוי העצמי שלנו</h1>
+
+    <div class="meta">
+      <div style="display:flex;gap:8px;">
+        <div class="avatar-sm av-n">נ</div>
+        <div class="avatar-sm av-i">א</div>
+      </div>
+      <span>נהורה בן שושן ואיתמר גלרנטר</span>
+      <span class="meta-sep">|</span>
+      <span>מגמת ניו מדיה</span>
+      <span class="meta-sep">|</span>
+      <span>זמן קריאה: כ-2 דקות</span>
+    </div>
+
+    <div class="opening-q">מתי בפעם האחרונה גללת ברשת חברתית בלי להשוות את עצמך לאחרים, ובלי להרגיש קצת פחות טוב עם עצמך?</div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-num">50–75%</div>
+        <div class="stat-label">מבני הנוער נמצאים רוב היום ברשתות החברתיות</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">שעות</div>
+        <div class="stat-label">ביום מוקדשות לגלילה, לרוב מבלי לשים לב</div>
+      </div>
+    </div>
+
+    <div class="article-body">
+      <p>הרשתות החברתיות הפכו בשנים האחרונות לחלק בלתי נפרד מהחיים שלנו. גוללים שעות ביום, רואים תמונות, סרטונים, סיפורים וכתבות — ולפעמים אפילו לא שמים לב כמה זה משפיע על איך שאנחנו מרגישים עם עצמנו.</p>
+
+      <div class="highlight-box">
+        <p>הרשתות יכולות להיראות לנו לפעמים מאוד נוצצות — אבל גם יכולות לפגוע בדימוי העצמי שלנו.</p>
+      </div>
+
+      <p>כשאנחנו גוללים ורואים רק אנשים "מושלמים", עם גוף "מושלם", פנים בלי פגם, חיים נוצצים וטיולים כל יומיים — זה גורם לנו להשוות את עצמנו אליהם. לפעמים זה אפילו קורה בלי לשים לב. פתאום נראה שהחיים שלנו פחות יפים, שאנחנו פחות מוצלחים, פחות "משהו".</p>
+
+      <div class="pull-quote">
+        <p>אנחנו צריכים לזכור שרוב הדברים שאנחנו רואים ברשת זה לא המציאות האמיתית. אנשים מעלים רק את הרגעים הכי יפים שלהם — אחרי פילטרים, עריכות ותאורה מושלמת.</p>
+      </div>
+
+      <p>אף אחד לא מעלה את הפעמים שהוא לא מרוצה מעצמו, או את הרגעים שהוא בוכה בלילה. אבל כשאנחנו רואים רק את הצד הזוהר, זה גורם לנו לחשוב שכל העולם מאושר חוץ מאיתנו.</p>
+      <p>אם זאת, ישנם אנשים רבים שמשתמשים ברשתות לצורך עבודה, שיווק ופרסום — ומתייחסים לזה ככלי עבודה ולא ככלי לשיווק חיים "מושלמים". אבל יש כאלה שהעבודה שלהם היא בדיוק להראות חיים נוצצים, וזה נותן לנו תחושה שהכל מושלם חוץ מהחיים שלנו.</p>
+    </div>
+
+    <div class="summary-box">
+      <h2>לסיכום</h2>
+      <p>הרשתות החברתיות הן כלי חכם שיכול לחבר בין אנשים ולהעניק השראה, אך באותה מידה הן עלולות לפגוע בביטחון ובדימוי העצמי שלנו — והכול תלוי באיך שאנחנו בוחרים להשתמש בהן. אם נזכור להיות קצת יותר אמיתיים וקצת פחות להשוות את עצמנו לאחרים, נצליח להרגיש טוב עם עצמנו, גם בעולם של לייקים ופילטרים.</p>
+    </div>
+
+    <div class="authors-section">
+      <h2>כותבי המאמר</h2>
+      <div class="author-cards">
+        <div class="author-card">
+          <div class="avatar-lg av-n">נ</div>
+          <div><div class="author-name">נהורה בן שושן</div><div class="author-role">כותבת דעה</div></div>
+        </div>
+        <div class="author-card">
+          <div class="avatar-lg av-i">א</div>
+          <div><div class="author-name">איתמר גלרנטר</div><div class="author-role">כותב דעה</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tags-row">
+      <div class="tag">רשתות חברתיות</div>
+      <div class="tag">דימוי עצמי</div>
+      <div class="tag">בני נוער</div>
+      <div class="tag">מדיה</div>
+      <div class="tag">בריאות נפשית</div>
+    </div>
+    <div class="share-row">
+      שיתוף:
+      <button class="share-btn" onclick="shareFB()">פייסבוק</button>
+      <button class="share-btn" onclick="shareWA()">וואטסאפ</button>
+      <button class="share-btn" onclick="copyLink()">העתק קישור</button>
+    </div>
+  </div>
+  <footer>© 2025 יוני ורחל — פרויקט מגמת ניו מדיה</footer>
+</div>
+
+<!-- ══════════════════════════════════════════════════ PAGE 5: PODCAST -->
+<div id="page-podcast" class="page">
+  <div class="page-wrap">
+    <div class="breadcrumb">ראשי <span>›</span> פודקאסט</div>
+    <div class="pod-tag">פודקאסט</div>
+    <h1 class="page-h1">הפודקאסט של יוני ורחל</h1>
+    <div class="page-sub-text">שיחה מעמיקה, נקודות מבט אישיות ותוכן מקורי — בפורמט האודיו האהוב.</div>
+
+    <div class="meta">
+      <div style="display:flex;gap:8px;">
+        <div class="avatar-sm av-t">י</div>
+        <div class="avatar-sm av-r">ר</div>
+      </div>
+      <span>יוני ורחל</span>
+      <span class="meta-sep">|</span>
+      <span>מגמת ניו מדיה</span>
+      <span class="meta-sep">|</span>
+      <span>עונה 1, פרק 1</span>
+    </div>
+
+    <div class="player-box">
+      <div class="player-coming">
+        <div class="mic-icon">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="11" y="3" width="10" height="16" rx="5" fill="#534AB7"/>
+            <path d="M6 16a10 10 0 0 0 20 0" stroke="#534AB7" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <line x1="16" y1="26" x2="16" y2="30" stroke="#534AB7" stroke-width="2" stroke-linecap="round"/>
+            <line x1="12" y1="30" x2="20" y2="30" stroke="#534AB7" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="coming-title">הפרק בדרך אליכם</div>
+        <div class="coming-sub">הפודקאסט יועלה בקרוב. כשהקישור יהיה מוכן — נוסיף את הנגן כאן.</div>
+        <div class="coming-badge">בקרוב</div>
+      </div>
+    </div>
+
+    <div class="platforms">
+      <h2>יהיה זמין בפלטפורמות</h2>
+      <div class="platform-list">
+        <div class="platform-card">
+          <div style="font-size:24px;">🎵</div>
+          <div class="platform-name">Spotify</div>
+          <div class="platform-status">בקרוב</div>
+        </div>
+        <div class="platform-card">
+          <div style="font-size:24px;">🎙️</div>
+          <div class="platform-name">Apple Podcasts</div>
+          <div class="platform-status">בקרוב</div>
+        </div>
+        <div class="platform-card">
+          <div style="font-size:24px;">☁️</div>
+          <div class="platform-name">SoundCloud</div>
+          <div class="platform-status">בקרוב</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-pod">
+      <h2>על הפרק</h2>
+      <p>כאן יופיע תיאור הפרק — הנושא שנדון, האורחים שהוזמנו והמסרים המרכזיים שעלו בשיחה. ניתן לעדכן את הטקסט הזה כשהפרק מוכן.</p>
+    </div>
+
+    <div class="authors-section">
+      <h2>מגישי הפודקאסט</h2>
+      <div class="author-cards">
+        <div class="author-card">
+          <div class="avatar-lg av-t">י</div>
+          <div><div class="author-name">יוני</div><div class="author-role">מגיש ועורך</div></div>
+        </div>
+        <div class="author-card">
+          <div class="avatar-lg av-r">ר</div>
+          <div><div class="author-name">רחל</div><div class="author-role">מגישה ומראיינת</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="share-row">
+      שיתוף:
+      <button class="share-btn" onclick="shareFB()">פייסבוק</button>
+      <button class="share-btn" onclick="shareWA()">וואטסאפ</button>
+      <button class="share-btn" onclick="copyLink()">העתק קישור</button>
+    </div>
+  </div>
+  <footer>© 2025 יוני ורחל — פרויקט מגמת ניו מדיה</footer>
+</div>
+
+<script>
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.getElementById('nav-' + name).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function shareFB() { window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(location.href), '_blank'); }
+  function shareWA() { window.open('https://wa.me/?text=' + encodeURIComponent(document.title + ' ' + location.href), '_blank'); }
+  function copyLink() {
+    navigator.clipboard.writeText(location.href).then(() => alert('הקישור הועתק!'));
+  }
+</script>
+</body>
+</html>
